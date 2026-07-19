@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lab Maya · Persamaan Lingkaran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#070B14;
+    --panel:#0F1830;
+    --panel-raised:#16223F;
+    --panel-raised-2:#1C2A4C;
+    --grid-line:#22314F;
+    --grid-line-strong:#324569;
+    --teal:#2FE1C4;
+    --teal-dim:#1A8F7D;
+    --amber:#FFB454;
+    --rose:#FF6E8E;
+    --text-hi:#EAF2FF;
+    --text-mid:#AEC0E4;
+    --text-dim:#6F84AE;
+    --success:#4ADE80;
+    --danger:#FB7185;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%; width:100%;
+    background:#000; overflow:hidden;
+    font-family:var(--font-body);
+    -webkit-tap-highlight-color:transparent;
+  }
+  ::selection{background:var(--teal); color:#032019;}
+  button{font-family:inherit; cursor:pointer;}
+  button:focus-visible, input:focus-visible, .pill:focus-visible{
+    outline:2px solid var(--teal); outline-offset:2px;
+  }
+
+  body{
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .app{
+    container-type: size;
+    container-name: lab;
+    position:relative;
+    width:100vw; height:100vh;
+    max-width:177.78vh; max-height:56.25vw;
+    aspect-ratio:16/9;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(47,225,196,0.07), transparent 55%),
+      radial-gradient(ellipse at 100% 100%, rgba(255,180,84,0.06), transparent 50%),
+      var(--void);
+    color:var(--text-hi);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 0 0 1px #000, 0 0 60px rgba(0,0,0,0.6);
+  }
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 1.6cqh 2.2cqw;
+    border-bottom:1px solid var(--grid-line);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    flex-shrink:0;
+  }
+  .brand{ display:flex; align-items:center; gap:1.1cqw; min-width:0; }
+  .brand-mark{
+    width:4.4cqh; height:4.4cqh; border-radius:50%;
+    border:0.35cqh solid var(--teal);
+    position:relative; flex-shrink:0;
+    box-shadow:0 0 1.2cqh rgba(47,225,196,0.45);
+  }
+  .brand-mark::after{
+    content:''; position:absolute; left:50%; top:50%;
+    width:0.5cqh; height:0.5cqh; background:var(--amber); border-radius:50%;
+    transform:translate(-50%,-50%);
+  }
+  .brand-text h1{
+    font-family:var(--font-display); font-weight:700;
+    font-size:2.35cqh; margin:0; line-height:1.1; letter-spacing:0.2px;
+  }
+  .brand-text p{
+    margin:0.3cqh 0 0; font-size:1.25cqh; color:var(--text-dim);
+    font-family:var(--font-mono); letter-spacing:0.5px; text-transform:uppercase;
+  }
+
+  nav.tabs{ display:flex; gap:0.6cqw; }
+  .tab-btn{
+    border:1px solid var(--grid-line);
+    background:var(--panel);
+    color:var(--text-mid);
+    padding:1.1cqh 1.6cqw;
+    border-radius:999px;
+    font-size:1.4cqh; font-weight:600; font-family:var(--font-body);
+    display:flex; align-items:center; gap:0.5cqw;
+    transition:all .18s ease;
+    white-space:nowrap;
+  }
+  .tab-btn .num{
+    font-family:var(--font-mono); font-size:1.15cqh; color:var(--text-dim);
+  }
+  .tab-btn:hover{ background:var(--panel-raised); color:var(--text-hi); border-color:var(--grid-line-strong); }
+  .tab-btn.active{
+    background:var(--teal); color:#03231D; border-color:var(--teal);
+    box-shadow:0 0 1.6cqh rgba(47,225,196,0.35);
+  }
+  .tab-btn.active .num{ color:#0A3A31; }
+
+  /* ---------- STAGE ---------- */
+  .stage{ position:relative; flex:1; min-height:0; }
+  .panel{
+    position:absolute; inset:0;
+    padding:2cqh 2.2cqw;
+    display:none;
+    opacity:0;
+    overflow:hidden;
+  }
+  .panel.active{
+    display:flex; flex-direction:column;
+    animation:fadein .28s ease forwards;
+  }
+  @keyframes fadein{ from{opacity:0; transform:translateY(0.6cqh);} to{opacity:1; transform:translateY(0);} }
+
+  .panel-title{
+    font-family:var(--font-display); font-size:2cqh; font-weight:700;
+    margin:0 0 1.4cqh; display:flex; align-items:baseline; gap:1cqw; flex-shrink:0;
+  }
+  .panel-title .eyebrow{
+    font-family:var(--font-mono); font-size:1.15cqh; color:var(--teal);
+    text-transform:uppercase; letter-spacing:1.5px; font-weight:600;
+  }
+
+  /* ================= TEORI ================= */
+  #tab-teori .body{ display:flex; gap:1.6cqw; flex:1; min-height:0; }
+  .subnav{
+    width:19cqw; flex-shrink:0; display:flex; flex-direction:column; gap:0.7cqh;
+  }
+  .subnav .pill{
+    text-align:left; background:var(--panel); border:1px solid var(--grid-line);
+    border-radius:1cqh; padding:1.3cqh 1.2cqw; color:var(--text-mid);
+    font-size:1.35cqh; font-weight:600; transition:all .18s ease;
+    display:flex; flex-direction:column; gap:0.2cqh;
+  }
+  .subnav .pill small{ font-family:var(--font-mono); color:var(--text-dim); font-size:1.05cqh; font-weight:400; }
+  .subnav .pill:hover{ border-color:var(--grid-line-strong); background:var(--panel-raised); }
+  .subnav .pill.active{ background:var(--panel-raised-2); border-color:var(--teal); color:var(--text-hi); }
+  .subnav .pill.active small{ color:var(--teal); }
+
+  .theory-card{
+    flex:1; min-width:0; background:var(--panel);
+    border:1px solid var(--grid-line); border-radius:1.2cqh;
+    display:none; padding:1.8cqh 2cqw; gap:1.4cqw;
+    grid-template-columns: 1fr 15cqw;
+  }
+  .theory-card.active{ display:grid; }
+  .theory-copy h3{
+    font-family:var(--font-display); font-size:1.7cqh; margin:0 0 1cqh; color:var(--text-hi);
+  }
+  .theory-copy .formula{
+    font-family:var(--font-mono); font-size:2.1cqh; color:var(--teal);
+    background:rgba(47,225,196,0.08); border:1px solid rgba(47,225,196,0.25);
+    padding:1cqh 1.2cqw; border-radius:0.8cqh; display:inline-block; margin-bottom:1.1cqh;
+  }
+  .theory-copy ul{ margin:0; padding-left:1.6cqw; font-size:1.35cqh; color:var(--text-mid); line-height:1.65; }
+  .theory-copy ul li{ margin-bottom:0.35cqh; }
+  .theory-copy ul b{ color:var(--text-hi); }
+  .theory-svg{ display:flex; align-items:center; justify-content:center; }
+  .theory-svg svg{ width:100%; height:auto; max-height:20cqh; }
+
+  /* ================= PROSEDUR ================= */
+  .steps-grid{
+    flex:1; min-height:0; display:grid;
+    grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr);
+    gap:1.4cqh 1.4cqw;
+  }
+  .step-card{
+    background:var(--panel); border:1px solid var(--grid-line); border-radius:1.2cqh;
+    padding:1.5cqh 1.4cqw; display:flex; flex-direction:column; gap:0.6cqh; position:relative;
+    overflow:hidden;
+  }
+  .step-card::before{
+    content:attr(data-n); position:absolute; right:0.6cqw; top:-1.2cqh;
+    font-family:var(--font-display); font-size:6cqh; font-weight:700;
+    color:rgba(255,255,255,0.04);
+  }
+  .step-card .icon{
+    width:3.4cqh; height:3.4cqh; border-radius:50%; background:var(--panel-raised-2);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-weight:700; color:var(--teal); font-size:1.6cqh;
+    border:1px solid var(--grid-line-strong);
+  }
+  .step-card h4{ margin:0; font-size:1.45cqh; font-family:var(--font-display); font-weight:700; z-index:1; }
+  .step-card p{ margin:0; font-size:1.25cqh; color:var(--text-mid); line-height:1.5; z-index:1; }
+
+  /* ================= SIMULASI ================= */
+  .sim-body{ flex:1; min-height:0; display:flex; gap:1.6cqw; }
+  .sim-canvas-wrap{
+    flex:1.5; position:relative; background:var(--panel);
+    border:1px solid var(--grid-line); border-radius:1.2cqh; overflow:hidden;
+  }
+  #simCanvas{ width:100%; height:100%; display:block; }
+  .overlay-eq{
+    position:absolute; top:1.2cqh; left:1.2cqw; display:flex; flex-direction:column; gap:0.5cqh;
+    pointer-events:none;
+  }
+  .eq-chip{
+    background:rgba(10,16,32,0.82); backdrop-filter:blur(4px);
+    border:1px solid var(--grid-line-strong); border-radius:0.7cqh;
+    padding:0.7cqh 1cqw; font-family:var(--font-mono); font-size:1.4cqh;
+  }
+  .eq-chip .lbl{ font-size:1cqh; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:0.15cqh; }
+  .eq-chip .val{ color:var(--teal); font-weight:600; }
+  .overlay-hint{
+    position:absolute; bottom:1.2cqh; left:1.2cqw; right:1.2cqw;
+    font-family:var(--font-mono); font-size:1.15cqh; color:var(--text-dim);
+    display:flex; justify-content:space-between; pointer-events:none;
+  }
+  .overlay-hint .result{ color:var(--text-hi); font-weight:600; }
+  .overlay-hint .result.in{ color:#7CC7FF; }
+  .overlay-hint .result.on{ color:var(--teal); }
+  .overlay-hint .result.out{ color:var(--rose); }
+
+  .sim-controls{ flex:1; display:flex; flex-direction:column; gap:1.1cqh; min-width:0; }
+  .ctrl-card{
+    background:var(--panel); border:1px solid var(--grid-line); border-radius:1cqh;
+    padding:1.1cqh 1.2cqw;
+  }
+  .ctrl-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6cqh; }
+  .ctrl-row label{ font-size:1.3cqh; font-weight:600; color:var(--text-mid); display:flex; align-items:center; gap:0.5cqw; }
+  .ctrl-row .dot{ width:1cqh; height:1cqh; border-radius:50%; }
+  .ctrl-row .value{
+    font-family:var(--font-mono); font-size:1.35cqh; color:var(--text-hi);
+    background:var(--panel-raised); padding:0.2cqh 0.8cqw; border-radius:0.5cqh; min-width:3.4cqw; text-align:center;
+  }
+  input[type=range]{
+    -webkit-appearance:none; width:100%; height:0.5cqh; border-radius:999px;
+    background:var(--grid-line-strong); outline:none; margin:0.4cqh 0 0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:2.1cqh; height:2.1cqh; border-radius:50%;
+    background:var(--teal); border:0.3cqh solid #03231D; cursor:pointer;
+    box-shadow:0 0 1cqh rgba(47,225,196,0.5);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:2.1cqh; height:2.1cqh; border-radius:50%; background:var(--teal);
+    border:0.3cqh solid #03231D; cursor:pointer;
+  }
+
+  .eq-readout{
+    background:var(--panel); border:1px solid var(--grid-line); border-radius:1cqh;
+    padding:1.2cqh 1.2cqw; flex:1; min-height:0; display:flex; flex-direction:column; gap:1cqh; justify-content:center;
+  }
+  .eq-readout .row{ display:flex; flex-direction:column; gap:0.35cqh; }
+  .eq-readout .row .cap{ font-size:1.1cqh; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; font-family:var(--font-mono); }
+  .eq-readout .row .expr{ font-family:var(--font-mono); font-size:1.9cqh; color:var(--text-hi); font-weight:600; word-break:break-word; }
+  .eq-readout .row.std .expr{ color:var(--teal); }
+  .eq-readout .row.gen .expr{ color:var(--amber); }
+
+  .btn-row{ display:flex; gap:0.8cqw; }
+  .btn{
+    border-radius:0.8cqh; border:1px solid var(--grid-line-strong);
+    background:var(--panel-raised); color:var(--text-hi);
+    font-size:1.3cqh; font-weight:600; padding:1.1cqh 1cqw;
+    display:flex; align-items:center; justify-content:center; gap:0.5cqw;
+    transition:all .15s ease; flex:1;
+  }
+  .btn:hover{ background:var(--panel-raised-2); transform:translateY(-1px); }
+  .btn:active{ transform:translateY(0); }
+  .btn.primary{ background:var(--teal); color:#03231D; border-color:var(--teal); }
+  .btn.primary:hover{ background:#3EF0D3; }
+  .btn.reset{ background:transparent; color:var(--rose); border-color:rgba(251,113,133,0.4); }
+  .btn.reset:hover{ background:rgba(251,113,133,0.1); }
+
+  /* ================= LKPD ================= */
+  .lkpd-body{ flex:1; min-height:0; display:flex; flex-direction:column; gap:1.2cqh; }
+  .lkpd-top{ display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .progress-dots{ display:flex; gap:0.6cqw; }
+  .progress-dots .dot{
+    width:1.1cqh; height:1.1cqh; border-radius:50%; background:var(--grid-line-strong);
+    border:1px solid var(--grid-line-strong); transition:all .2s ease;
+  }
+  .progress-dots .dot.done{ background:var(--success); border-color:var(--success); }
+  .progress-dots .dot.wrong{ background:var(--danger); border-color:var(--danger); }
+  .progress-dots .dot.current{ box-shadow:0 0 0 0.3cqh rgba(47,225,196,0.35); border-color:var(--teal); }
+  .score-chip{
+    font-family:var(--font-mono); font-size:1.3cqh; color:var(--text-mid);
+    background:var(--panel); border:1px solid var(--grid-line); padding:0.6cqh 1cqw; border-radius:999px;
+  }
+  .score-chip b{ color:var(--teal); }
+
+  .lkpd-card{
+    flex:1; min-height:0; background:var(--panel); border:1px solid var(--grid-line);
+    border-radius:1.2cqh; padding:2cqh 2.4cqw; display:flex; flex-direction:column; gap:1.4cqh;
+  }
+  .lkpd-q-head{ display:flex; align-items:center; gap:1cqw; }
+  .lkpd-q-head .qn{
+    font-family:var(--font-display); font-weight:700; font-size:1.9cqh;
+    color:var(--teal); border:1px solid var(--teal); border-radius:0.6cqh; padding:0.3cqh 0.9cqw;
+  }
+  .lkpd-q-head .qtext{ font-size:1.55cqh; color:var(--text-hi); line-height:1.5; }
+  .lkpd-q-head .qtext .em{ font-family:var(--font-mono); color:var(--amber); }
+
+  .lkpd-answer{ display:flex; align-items:center; gap:1cqw; flex-wrap:wrap; }
+  .lkpd-answer input[type=text]{
+    font-family:var(--font-mono); font-size:1.6cqh; padding:1cqh 1.2cqw;
+    background:var(--panel-raised); border:1px solid var(--grid-line-strong); border-radius:0.7cqh;
+    color:var(--text-hi); width:12cqw;
+  }
+  .lkpd-answer input[type=text]:disabled{ opacity:0.6; }
+  .mc-options{ display:flex; gap:0.8cqw; flex-wrap:wrap; }
+  .mc-opt{
+    background:var(--panel-raised); border:1px solid var(--grid-line-strong); color:var(--text-mid);
+    padding:1cqh 1.2cqw; border-radius:0.8cqh; font-size:1.35cqh; font-family:var(--font-mono); font-weight:600;
+  }
+  .mc-opt:hover{ border-color:var(--teal); color:var(--text-hi); }
+  .mc-opt.selected{ border-color:var(--teal); background:rgba(47,225,196,0.12); color:var(--text-hi); }
+  .mc-opt.correct{ border-color:var(--success); background:rgba(74,222,128,0.14); color:var(--success); }
+  .mc-opt.incorrect{ border-color:var(--danger); background:rgba(251,113,133,0.14); color:var(--danger); }
+
+  .feedback{
+    font-size:1.35cqh; padding:0.9cqh 1.1cqw; border-radius:0.7cqh; display:none; font-weight:600;
+  }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:rgba(74,222,128,0.12); color:var(--success); border:1px solid rgba(74,222,128,0.35); }
+  .feedback.bad{ background:rgba(251,113,133,0.12); color:var(--danger); border:1px solid rgba(251,113,133,0.35); }
+
+  .lkpd-actions{ margin-top:auto; display:flex; gap:0.8cqw; align-items:center; }
+  .lkpd-actions .spacer{ flex:1; }
+
+  /* ================= PENGEMBANG ================= */
+  .dev-body{ flex:1; min-height:0; display:flex; gap:1.8cqw; }
+
+  .dev-photo-card{
+    width:26cqw; flex-shrink:0; background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,180,84,0.10), transparent 60%),
+      var(--panel);
+    border:1px solid var(--grid-line); border-radius:1.2cqh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:2.2cqh 1.4cqw; gap:1.1cqh; position:relative; overflow:hidden;
+  }
+  .dev-photo-card::before{
+    content:''; position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size:2.2cqh 2.2cqh;
+    pointer-events:none;
+  }
+  .dev-photo-frame{
+    position:relative; width:14.5cqw; height:14.5cqw;
+    border-radius:50%;
+    background:conic-gradient(from 200deg, var(--amber), var(--teal), var(--amber));
+    padding:0.32cqh;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 3cqh rgba(255,180,84,0.28), 0 0 1cqh rgba(47,225,196,0.15);
+    z-index:1;
+  }
+  .dev-photo-frame .inner{
+    width:100%; height:100%; border-radius:50%;
+    background:var(--panel-raised);
+    overflow:hidden; display:flex; align-items:flex-end; justify-content:center;
+  }
+  .dev-photo-frame .inner img{
+    width:112%; height:auto; display:block; object-fit:cover; object-position:center top;
+  }
+  .dev-photo-frame .inner.initials-avatar{
+    align-items:center; justify-content:center;
+    background:linear-gradient(160deg, var(--panel-raised-2), var(--panel-raised));
+  }
+  .dev-photo-frame .inner.initials-avatar .initials-text{
+    font-family:var(--font-display); font-weight:700; font-size:7.5cqh;
+    letter-spacing:2px; color:var(--teal);
+    text-shadow:0 0 1.6cqh rgba(47,225,196,0.35);
+  }
+  .dev-name-block{ text-align:center; z-index:1; }
+  .dev-name-block h3{
+    margin:0; font-family:var(--font-display); font-size:2cqh; font-weight:700; color:var(--text-hi);
+    letter-spacing:0.2px;
+  }
+  .dev-name-block .role{
+    margin:0.5cqh 0 0; font-family:var(--font-mono); font-size:1.15cqh; color:var(--teal);
+    text-transform:uppercase; letter-spacing:1.4px; font-weight:600;
+  }
+  .dev-name-block .tagline{
+    margin:0.7cqh 0 0; font-size:1.15cqh; color:var(--text-dim); line-height:1.5;
+  }
+
+  .dev-right{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1.4cqh; }
+  .dev-card{
+    background:var(--panel); border:1px solid var(--grid-line); border-radius:1.2cqh;
+    padding:1.8cqh 2cqw; display:flex; flex-direction:column; justify-content:center; gap:0.8cqh;
+  }
+  .dev-card h3{ margin:0; font-family:var(--font-display); font-size:1.65cqh; }
+  .dev-card p{ margin:0; font-size:1.3cqh; color:var(--text-mid); line-height:1.65; }
+  .dev-meta{
+    flex:1; background:var(--panel); border:1px solid var(--grid-line); border-radius:1.2cqh;
+    padding:1.6cqh 2.2cqw; display:flex; flex-direction:column; gap:0.9cqh; justify-content:center;
+  }
+  .dev-meta .item{ display:flex; justify-content:space-between; border-bottom:1px dashed var(--grid-line); padding-bottom:0.8cqh; }
+  .dev-meta .item:last-child{ border-bottom:none; }
+  .dev-meta .item .k{ font-size:1.15cqh; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; font-family:var(--font-mono); }
+  .dev-meta .item .v{ font-size:1.3cqh; color:var(--text-hi); font-weight:600; text-align:right; }
+
+  /* ---- sound toggle ---- */
+  .sound-toggle{
+    position:absolute; bottom:1.4cqh; right:2.2cqw; z-index:5;
+    display:flex; align-items:center; gap:0.6cqw;
+    background:rgba(10,16,32,0.75); border:1px solid var(--grid-line-strong);
+    padding:0.7cqh 1cqw; border-radius:999px; font-size:1.15cqh; color:var(--text-mid);
+  }
+  .sound-toggle button{
+    width:2.6cqh; height:2.6cqh; border-radius:50%; border:1px solid var(--grid-line-strong);
+    background:var(--panel-raised); color:var(--text-hi); display:flex; align-items:center; justify-content:center;
+    font-size:1.3cqh;
+  }
+  .sound-toggle button.muted{ color:var(--danger); border-color:rgba(251,113,133,0.4); }
+
+  @media (prefers-reduced-motion: reduce){
+    .panel.active{ animation:none; }
+  }
+
+  /* ---- rotate-device overlay (mobile portrait) ---- */
+  .rotate-overlay{
+    display:none;
+    position:fixed; inset:0; z-index:9999;
+    background:var(--void);
+    color:var(--text-hi);
+    flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:8vw;
+    font-family:var(--font-body);
+  }
+  .rotate-overlay .icon{
+    font-size:14vw; margin-bottom:5vw;
+    animation:rotate-hint 1.6s ease-in-out infinite;
+  }
+  .rotate-overlay h2{
+    font-family:var(--font-display); font-size:5.5vw; margin:0 0 3vw; color:var(--teal);
+  }
+  .rotate-overlay p{
+    font-size:4vw; color:var(--text-mid); max-width:80vw; line-height:1.6; margin:0;
+  }
+  @keyframes rotate-hint{
+    0%,100%{ transform:rotate(0deg); }
+    50%{ transform:rotate(90deg); }
+  }
+  @media (orientation: portrait) and (pointer: coarse){
+    .app{ display:none; }
+    .rotate-overlay{ display:flex; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text">
+        <h1>Lab Maya · Persamaan Lingkaran</h1>
+        <p>Fase F &middot; Kelas XII &middot; Geometri Analitik</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabNav">
+      <button class="tab-btn active" data-tab="teori"><span class="num">01</span> Teori</button>
+      <button class="tab-btn" data-tab="prosedur"><span class="num">02</span> Prosedur</button>
+      <button class="tab-btn" data-tab="simulasi"><span class="num">03</span> Simulasi</button>
+      <button class="tab-btn" data-tab="lkpd"><span class="num">04</span> LKPD</button>
+      <button class="tab-btn" data-tab="pengembang"><span class="num">05</span> Pengembang</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+
+    <!-- ===================== TEORI ===================== -->
+    <section class="panel active" id="tab-teori">
+      <h2 class="panel-title"><span class="eyebrow">Konsep</span> Persamaan Lingkaran</h2>
+      <div class="body">
+        <div class="subnav" id="theorySubnav">
+          <button class="pill active" data-theory="t1">Pusat di O(0,0)<small>Bentuk paling sederhana</small></button>
+          <button class="pill" data-theory="t2">Pusat di (a, b)<small>Bentuk baku bergeser</small></button>
+          <button class="pill" data-theory="t3">Bentuk Umum<small>x² + y² + Ax + By + C = 0</small></button>
+          <button class="pill" data-theory="t4">Kedudukan Titik<small>Di dalam, pada, di luar</small></button>
+        </div>
+
+        <div class="theory-card active" id="t1">
+          <div class="theory-copy">
+            <h3>Lingkaran berpusat di O(0,0)</h3>
+            <div class="formula">x&sup2; + y&sup2; = r&sup2;</div>
+            <ul>
+              <li>Lingkaran adalah <b>himpunan titik</b> yang berjarak sama (yaitu <b>r</b>, jari-jari) terhadap satu titik tetap yang disebut <b>pusat</b>.</li>
+              <li>Jika pusatnya tepat di titik asal O(0,0), jarak setiap titik (x,y) pada lingkaran ke O selalu sama dengan r.</li>
+              <li>Rumus ini diturunkan langsung dari <b>Teorema Pythagoras</b> pada segitiga siku-siku dengan sisi x, y, dan r.</li>
+            </ul>
+          </div>
+          <div class="theory-svg">
+            <svg viewBox="0 0 200 200"><g stroke="#324569" stroke-width="1"><line x1="10" y1="100" x2="190" y2="100"/><line x1="100" y1="10" x2="100" y2="190"/></g><circle cx="100" cy="100" r="70" fill="none" stroke="#2FE1C4" stroke-width="3"/><circle cx="100" cy="100" r="3" fill="#FFB454"/><line x1="100" y1="100" x2="150" y2="60" stroke="#FFB454" stroke-width="2" stroke-dasharray="4 3"/><text x="122" y="74" fill="#FFB454" font-size="14" font-family="JetBrains Mono">r</text><text x="104" y="94" fill="#AEC0E4" font-size="12" font-family="JetBrains Mono">O</text></g></svg>
+          </div>
+        </div>
+
+        <div class="theory-card" id="t2">
+          <div class="theory-copy">
+            <h3>Lingkaran berpusat di (a, b)</h3>
+            <div class="formula">(x &minus; a)&sup2; + (y &minus; b)&sup2; = r&sup2;</div>
+            <ul>
+              <li>Jika pusat lingkaran digeser dari O(0,0) ke titik (a,b), setiap koordinat x dan y pada rumus ikut digeser sebesar a dan b.</li>
+              <li><b>a</b> menggeser pusat searah sumbu-X, <b>b</b> menggeser pusat searah sumbu-Y.</li>
+              <li>Bentuk ini disebut <b>bentuk baku (standar)</b> karena pusat dan jari-jari langsung terlihat dari rumusnya.</li>
+            </ul>
+          </div>
+          <div class="theory-svg">
+            <svg viewBox="0 0 200 200"><g stroke="#324569" stroke-width="1"><line x1="10" y1="100" x2="190" y2="100"/><line x1="100" y1="10" x2="100" y2="190"/></g><circle cx="130" cy="70" r="55" fill="none" stroke="#2FE1C4" stroke-width="3"/><circle cx="130" cy="70" r="3" fill="#FFB454"/><line x1="100" y1="100" x2="130" y2="70" stroke="#8CA0C6" stroke-width="1.5" stroke-dasharray="3 3"/><text x="136" y="66" fill="#FFB454" font-size="12" font-family="JetBrains Mono">(a,b)</text><text x="104" y="94" fill="#AEC0E4" font-size="12" font-family="JetBrains Mono">O</text></svg>
+          </div>
+        </div>
+
+        <div class="theory-card" id="t3">
+          <div class="theory-copy">
+            <h3>Bentuk umum lingkaran</h3>
+            <div class="formula">x&sup2; + y&sup2; + Ax + By + C = 0</div>
+            <ul>
+              <li>Bentuk umum diperoleh dengan <b>menjabarkan</b> bentuk baku (x&minus;a)&sup2;+(y&minus;b)&sup2;=r&sup2;.</li>
+              <li>Hubungan koefisien: <b>A = &minus;2a</b>, <b>B = &minus;2b</b>, dan <b>C = a&sup2; + b&sup2; &minus; r&sup2;</b>.</li>
+              <li>Pusat lingkaran: <b>(&minus;A/2, &minus;B/2)</b>, jari-jari: <b>r = &radic;((A/2)&sup2; + (B/2)&sup2; &minus; C)</b>.</li>
+              <li>Syarat berbentuk lingkaran nyata: <b>(A/2)&sup2; + (B/2)&sup2; &minus; C &gt; 0</b>.</li>
+            </ul>
+          </div>
+          <div class="theory-svg">
+            <svg viewBox="0 0 200 200"><g stroke="#324569" stroke-width="1"><line x1="10" y1="100" x2="190" y2="100"/><line x1="100" y1="10" x2="100" y2="190"/></g><circle cx="115" cy="120" r="60" fill="none" stroke="#FFB454" stroke-width="3" stroke-dasharray="6 4"/><circle cx="115" cy="120" r="60" fill="none" stroke="#2FE1C4" stroke-width="2"/><text x="60" y="30" fill="#8CA0C6" font-size="11" font-family="JetBrains Mono">jabarkan &rarr;</text></svg>
+          </div>
+        </div>
+
+        <div class="theory-card" id="t4">
+          <div class="theory-copy">
+            <h3>Kedudukan titik terhadap lingkaran</h3>
+            <div class="formula">(x&sub1;&minus;a)&sup2; + (y&sub1;&minus;b)&sup2; &nbsp;<span style="color:#AEC0E4">vs</span>&nbsp; r&sup2;</div>
+            <ul>
+              <li>Hitung nilai <b>(x&sub1;&minus;a)&sup2;+(y&sub1;&minus;b)&sup2;</b> untuk titik P(x&sub1;, y&sub1;), lalu bandingkan dengan r&sup2;.</li>
+              <li>Jika hasilnya &lt; r&sup2;: titik <b>di dalam</b> lingkaran.</li>
+              <li>Jika hasilnya = r&sup2;: titik <b>tepat pada</b> lingkaran.</li>
+              <li>Jika hasilnya &gt; r&sup2;: titik <b>di luar</b> lingkaran.</li>
+            </ul>
+          </div>
+          <div class="theory-svg">
+            <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="60" fill="none" stroke="#2FE1C4" stroke-width="3"/><circle cx="100" cy="100" r="4" fill="#7CC7FF"/><text x="106" y="98" fill="#7CC7FF" font-size="11" font-family="JetBrains Mono">dalam</text><circle cx="160" cy="100" r="4" fill="#2FE1C4"/><text x="164" y="90" fill="#2FE1C4" font-size="11" font-family="JetBrains Mono">pada</text><circle cx="185" cy="40" r="4" fill="#FF6E8E"/><text x="150" y="30" fill="#FF6E8E" font-size="11" font-family="JetBrains Mono">luar</text></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROSEDUR ===================== -->
+    <section class="panel" id="tab-prosedur">
+      <h2 class="panel-title"><span class="eyebrow">Panduan</span> Cara Menggunakan Simulasi</h2>
+      <div class="steps-grid">
+        <div class="step-card" data-n="1"><div class="icon">1</div><h4>Buka tab Simulasi</h4><p>Klik tab <b>Simulasi</b> pada bagian atas untuk masuk ke bidang kartesius interaktif.</p></div>
+        <div class="step-card" data-n="2"><div class="icon">2</div><h4>Geser pusat lingkaran</h4><p>Gunakan slider <b>a</b> dan <b>b</b> untuk menggeser posisi pusat lingkaran pada sumbu-X dan sumbu-Y.</p></div>
+        <div class="step-card" data-n="3"><div class="icon">3</div><h4>Ubah jari-jari</h4><p>Gunakan slider <b>r</b> untuk memperbesar atau memperkecil ukuran lingkaran secara langsung.</p></div>
+        <div class="step-card" data-n="4"><div class="icon">4</div><h4>Amati persamaan</h4><p>Perhatikan panel <b>persamaan baku</b> dan <b>persamaan umum</b> yang berubah otomatis mengikuti slider.</p></div>
+        <div class="step-card" data-n="5"><div class="icon">5</div><h4>Uji sebuah titik</h4><p>Klik di sembarang titik pada bidang untuk melihat apakah titik itu di dalam, pada, atau di luar lingkaran.</p></div>
+        <div class="step-card" data-n="6"><div class="icon">6</div><h4>Tekan Reset</h4><p>Gunakan tombol <b>Reset</b> untuk mengembalikan pengaturan ke posisi awal (a=0, b=0, r=3) kapan saja.</p></div>
+      </div>
+    </section>
+
+    <!-- ===================== SIMULASI ===================== -->
+    <section class="panel" id="tab-simulasi">
+      <h2 class="panel-title"><span class="eyebrow">Interaktif</span> Simulasi Lingkaran</h2>
+      <div class="sim-body">
+        <div class="sim-canvas-wrap">
+          <canvas id="simCanvas"></canvas>
+          <div class="overlay-eq">
+            <div class="eq-chip"><span class="lbl">Pusat</span><span class="val" id="chipCenter">(0, 0)</span></div>
+            <div class="eq-chip"><span class="lbl">Jari-jari</span><span class="val" id="chipRadius">3</span></div>
+          </div>
+          <div class="overlay-hint">
+            <span>Klik bidang untuk menguji titik</span>
+            <span class="result" id="clickResult">&mdash;</span>
+          </div>
+        </div>
+        <div class="sim-controls">
+          <div class="ctrl-card">
+            <div class="ctrl-row"><label><span class="dot" style="background:var(--amber)"></span>Pusat a (sumbu-X)</label><span class="value" id="valA">0</span></div>
+            <input type="range" id="sliderA" min="-6" max="6" step="1" value="0">
+          </div>
+          <div class="ctrl-card">
+            <div class="ctrl-row"><label><span class="dot" style="background:var(--amber)"></span>Pusat b (sumbu-Y)</label><span class="value" id="valB">0</span></div>
+            <input type="range" id="sliderB" min="-6" max="6" step="1" value="0">
+          </div>
+          <div class="ctrl-card">
+            <div class="ctrl-row"><label><span class="dot" style="background:var(--teal)"></span>Jari-jari r</label><span class="value" id="valR">3</span></div>
+            <input type="range" id="sliderR" min="1" max="6" step="1" value="3">
+          </div>
+
+          <div class="eq-readout">
+            <div class="row std"><span class="cap">Persamaan baku</span><span class="expr" id="eqStd">(x)&sup2; + (y)&sup2; = 9</span></div>
+            <div class="row gen"><span class="cap">Persamaan umum</span><span class="expr" id="eqGen">x&sup2; + y&sup2; &minus; 9 = 0</span></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn primary" id="btnDraw">&#9673; Gambar Ulang</button>
+            <button class="btn reset" id="btnResetSim">&#8635; Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LKPD ===================== -->
+    <section class="panel" id="tab-lkpd">
+      <h2 class="panel-title"><span class="eyebrow">Latihan</span> Lembar Kerja Peserta Didik</h2>
+      <div class="lkpd-body">
+        <div class="lkpd-top">
+          <div class="progress-dots" id="progressDots"></div>
+          <div class="score-chip">Skor: <b id="scoreText">0</b> / 4</div>
+        </div>
+        <div class="lkpd-card" id="lkpdCard"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PENGEMBANG ===================== -->
+    <section class="panel" id="tab-pengembang">
+      <h2 class="panel-title"><span class="eyebrow">Kredit</span> Tentang Lab Maya Ini</h2>
+      <div class="dev-body">
+        <div class="dev-photo-card">
+          <div class="dev-photo-frame">
+            <div class="inner initials-avatar">
+              <span class="initials-text">FA</span>
+            </div>
+          </div>
+          <div class="dev-name-block">
+            <h3>Fitri Andriyani, M.Pd.</h3>
+            <p class="role">Guru Matematika &middot; SMA Muhammadiyah 10 GKB Gresik</p>
+            <p class="tagline">Menyusun lab maya ini sebagai media belajar Persamaan Lingkaran untuk Fase F</p>
+          </div>
+        </div>
+        <div class="dev-right">
+          <div class="dev-card">
+            <h3>Lab Maya Persamaan Lingkaran</h3>
+            <p>Media pembelajaran interaktif berbasis web untuk mendukung capaian pembelajaran <b>Geometri Analitik &ndash; Persamaan Lingkaran</b>, disusun sesuai Kurikulum Merdeka Fase F (Kelas XII). Dirancang agar siswa dapat mengeksplorasi hubungan antara pusat, jari-jari, bentuk baku, dan bentuk umum lingkaran secara visual dan langsung.</p>
+          </div>
+          <div class="dev-meta">
+            <div class="item"><span class="k">Mata Pelajaran</span><span class="v">Matematika Peminatan</span></div>
+            <div class="item"><span class="k">Materi</span><span class="v">Persamaan Lingkaran</span></div>
+            <div class="item"><span class="k">Jenjang</span><span class="v">Fase F &middot; Kelas XII</span></div>
+            <div class="item"><span class="k">Teknologi</span><span class="v">HTML5 Canvas, Web Audio API</span></div>
+            <div class="item"><span class="k">Versi</span><span class="v">1.0 &middot; 2026</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="sound-toggle">
+    <span>Suara</span>
+    <button id="soundBtn" aria-label="Aktif/nonaktifkan efek suara">&#128264;</button>
+  </div>
+</div>
+
+<div class="rotate-overlay">
+  <div class="icon">&#128241;</div>
+  <h2>Putar Perangkat Anda</h2>
+  <p>Lab maya ini dirancang tampil penuh dalam mode lanskap (mendatar). Silakan putar HP/tablet Anda agar tampilan optimal.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============== AUDIO ENGINE ============== */
+  const Audio_ = {
+    ctx:null, muted:false,
+    ensure(){ if(!this.ctx){ this.ctx = new (window.AudioContext||window.webkitAudioContext)(); } if(this.ctx.state==='suspended'){ this.ctx.resume(); } return this.ctx; },
+    tone(freq, dur, type, gain, delay){
+      if(this.muted) return;
+      const ctx=this.ensure(); const t0=ctx.currentTime + (delay||0);
+      const osc=ctx.createOscillator(); const g=ctx.createGain();
+      osc.type=type||'sine'; osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain||0.18, t0+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0+dur+0.02);
+    },
+    click(){ this.tone(760,0.09,'sine',0.14); },
+    tick(){ this.tone(980,0.045,'square',0.05); },
+    success(){ this.tone(523.25,0.14,'sine',0.16); this.tone(783.99,0.22,'sine',0.16,0.11); },
+    error(){ this.tone(300,0.14,'sawtooth',0.13); this.tone(190,0.22,'sawtooth',0.13,0.1); },
+    swoosh(){
+      if(this.muted) return;
+      const ctx=this.ensure(); const dur=0.22; const bufSize=Math.floor(ctx.sampleRate*dur);
+      const buf=ctx.createBuffer(1,bufSize,ctx.sampleRate); const d=buf.getChannelData(0);
+      for(let i=0;i<bufSize;i++){ d[i]=(Math.random()*2-1)*(1-i/bufSize); }
+      const src=ctx.createBufferSource(); src.buffer=buf;
+      const filt=ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.setValueAtTime(1800, ctx.currentTime);
+      filt.frequency.exponentialRampToValueAtTime(500, ctx.currentTime+dur);
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.12, ctx.currentTime);
+      src.connect(filt); filt.connect(g); g.connect(ctx.destination); src.start();
+    },
+    drawLoopStart(){
+      if(this.muted) return null;
+      const ctx=this.ensure();
+      const bufSize=ctx.sampleRate*2; const buf=ctx.createBuffer(1,bufSize,ctx.sampleRate); const d=buf.getChannelData(0);
+      for(let i=0;i<bufSize;i++){ d[i]=(Math.random()*2-1); }
+      const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+      const filt=ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=2400; filt.Q.value=1.1;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime+0.05);
+      src.connect(filt); filt.connect(g); g.connect(ctx.destination); src.start();
+      return {src,g};
+    },
+    drawLoopStop(handle){
+      if(!handle) return;
+      const ctx=this.ensure(); const t=ctx.currentTime;
+      try{
+        handle.g.gain.cancelScheduledValues(t);
+        handle.g.gain.setValueAtTime(handle.g.gain.value, t);
+        handle.g.gain.exponentialRampToValueAtTime(0.0001, t+0.12);
+        handle.src.stop(t+0.14);
+      }catch(e){}
+    }
+  };
+
+  const soundBtn = document.getElementById('soundBtn');
+  soundBtn.addEventListener('click', ()=>{
+    Audio_.muted = !Audio_.muted;
+    soundBtn.classList.toggle('muted', Audio_.muted);
+    soundBtn.innerHTML = Audio_.muted ? '&#128263;' : '&#128264;';
+    if(!Audio_.muted) Audio_.click();
+  });
+
+  /* ============== TAB NAVIGATION ============== */
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(btn.classList.contains('active')) return;
+      Audio_.swoosh();
+      tabBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      panels.forEach(p=>p.classList.remove('active'));
+      document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  /* ============== TEORI SUBNAV ============== */
+  const subnavBtns = document.querySelectorAll('#theorySubnav .pill');
+  const theoryCards = document.querySelectorAll('.theory-card');
+  subnavBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(btn.classList.contains('active')) return;
+      Audio_.click();
+      subnavBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      theoryCards.forEach(c=>c.classList.remove('active'));
+      document.getElementById(btn.dataset.theory).classList.add('active');
+    });
+  });
+
+  /* ============== SIMULASI ============== */
+  const canvas = document.getElementById('simCanvas');
+  const ctx2d = canvas.getContext('2d');
+  const sliderA = document.getElementById('sliderA');
+  const sliderB = document.getElementById('sliderB');
+  const sliderR = document.getElementById('sliderR');
+  const valA = document.getElementById('valA');
+  const valB = document.getElementById('valB');
+  const valR = document.getElementById('valR');
+  const eqStdEl = document.getElementById('eqStd');
+  const eqGenEl = document.getElementById('eqGen');
+  const chipCenter = document.getElementById('chipCenter');
+  const chipRadius = document.getElementById('chipRadius');
+  const clickResult = document.getElementById('clickResult');
+
+  const RANGE = 8; // -8..8 units visible
+  let state = { a:0, b:0, r:3 };
+  let testPoint = null; // {gx,gy,label,cls}
+  let anim = { running:false, start:0, dur:650, loopHandle:null };
+
+  function resizeCanvas(){
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(rect.width*dpr));
+    canvas.height = Math.max(1, Math.round(rect.height*dpr));
+    ctx2d.setTransform(dpr,0,0,dpr,0,0);
+    render();
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function toPx(gx, gy, w, h){
+    const scale = Math.min(w,h) / (RANGE*2);
+    return { x: w/2 + gx*scale, y: h/2 - gy*scale, scale };
+  }
+  function toGraph(px, py, w, h){
+    const scale = Math.min(w,h) / (RANGE*2);
+    return { gx: (px - w/2)/scale, gy: (h/2 - py)/scale };
+  }
+
+  function drawGrid(w,h){
+    ctx2d.clearRect(0,0,w,h);
+    ctx2d.fillStyle = '#0F1830';
+    ctx2d.fillRect(0,0,w,h);
+    const scale = Math.min(w,h) / (RANGE*2);
+    ctx2d.lineWidth = 1;
+    for(let i=-RANGE;i<=RANGE;i++){
+      const p = toPx(i,0,w,h);
+      ctx2d.strokeStyle = i===0 ? '#324569' : '#1B2740';
+      ctx2d.lineWidth = i===0 ? 1.6 : 1;
+      ctx2d.beginPath(); ctx2d.moveTo(p.x,0); ctx2d.lineTo(p.x,h); ctx2d.stroke();
+      const p2 = toPx(0,i,w,h);
+      ctx2d.beginPath(); ctx2d.moveTo(0,p2.y); ctx2d.lineTo(w,p2.y); ctx2d.stroke();
+    }
+    ctx2d.fillStyle = '#6F84AE';
+    ctx2d.font = '11px JetBrains Mono';
+    for(let i=-RANGE;i<=RANGE;i+=2){
+      if(i===0) continue;
+      const p = toPx(i,0,w,h);
+      ctx2d.fillText(i, p.x+3, h/2+13);
+      const p2 = toPx(0,i,w,h);
+      ctx2d.fillText(i, w/2+5, p2.y-3);
+    }
+  }
+
+  function drawCircleArc(w,h,a,b,r,angleFrac){
+    const c = toPx(a,b,w,h);
+    const scale = c.scale;
+    ctx2d.beginPath();
+    ctx2d.arc(c.x, c.y, r*scale, -Math.PI/2, -Math.PI/2 + Math.PI*2*angleFrac, false);
+    ctx2d.strokeStyle = '#2FE1C4';
+    ctx2d.lineWidth = 2.6;
+    ctx2d.shadowColor = 'rgba(47,225,196,0.5)';
+    ctx2d.shadowBlur = 8;
+    ctx2d.stroke();
+    ctx2d.shadowBlur = 0;
+  }
+
+  function drawCenter(w,h,a,b){
+    const c = toPx(a,b,w,h);
+    ctx2d.beginPath(); ctx2d.arc(c.x,c.y,4,0,Math.PI*2);
+    ctx2d.fillStyle = '#FFB454'; ctx2d.fill();
+    ctx2d.font = '12px JetBrains Mono'; ctx2d.fillStyle = '#FFB454';
+    ctx2d.fillText('('+a+', '+b+')', c.x+9, c.y-9);
+  }
+
+  function drawArm(w,h,a,b,r,angleFrac){
+    const c = toPx(a,b,w,h);
+    const scale = c.scale;
+    const ang = -Math.PI/2 + Math.PI*2*angleFrac;
+    const tx = c.x + Math.cos(ang)*r*scale;
+    const ty = c.y + Math.sin(ang)*r*scale;
+    ctx2d.beginPath(); ctx2d.moveTo(c.x,c.y); ctx2d.lineTo(tx,ty);
+    ctx2d.strokeStyle = '#FFB454'; ctx2d.lineWidth = 1.6; ctx2d.setLineDash([4,3]);
+    ctx2d.stroke(); ctx2d.setLineDash([]);
+    ctx2d.beginPath(); ctx2d.arc(tx,ty,3.4,0,Math.PI*2); ctx2d.fillStyle='#FFB454'; ctx2d.fill();
+  }
+
+  function drawTestPoint(w,h){
+    if(!testPoint) return;
+    const p = toPx(testPoint.gx, testPoint.gy, w, h);
+    const c = toPx(state.a, state.b, w, h);
+    ctx2d.beginPath(); ctx2d.moveTo(c.x,c.y); ctx2d.lineTo(p.x,p.y);
+    ctx2d.strokeStyle = 'rgba(174,192,228,0.5)'; ctx2d.lineWidth = 1.2; ctx2d.setLineDash([3,3]);
+    ctx2d.stroke(); ctx2d.setLineDash([]);
+    const colors = { in:'#7CC7FF', on:'#2FE1C4', out:'#FF6E8E' };
+    ctx2d.beginPath(); ctx2d.arc(p.x,p.y,5.5,0,Math.PI*2);
+    ctx2d.fillStyle = colors[testPoint.cls]; ctx2d.fill();
+    ctx2d.lineWidth=2; ctx2d.strokeStyle='#0F1830'; ctx2d.stroke();
+  }
+
+  function render(angleFrac){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if(w===0||h===0) return;
+    drawGrid(w,h);
+    const frac = (angleFrac===undefined) ? 1 : angleFrac;
+    drawCircleArc(w,h,state.a,state.b,state.r,frac);
+    if(frac < 1){ drawArm(w,h,state.a,state.b,state.r,frac); }
+    drawCenter(w,h,state.a,state.b);
+    drawTestPoint(w,h);
+  }
+
+  function animateDraw(){
+    if(anim.running) return;
+    anim.running = true;
+    anim.start = performance.now();
+    anim.loopHandle = Audio_.drawLoopStart();
+    function step(now){
+      const t = Math.min(1, (now-anim.start)/anim.dur);
+      render(t);
+      if(t<1){ requestAnimationFrame(step); }
+      else{
+        anim.running = false;
+        Audio_.drawLoopStop(anim.loopHandle);
+        anim.loopHandle = null;
+        render(1);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function fmtSigned(num, suffix){
+    if(num===0) return '';
+    return (num>0?' + ':' - ') + Math.abs(num) + suffix;
+  }
+  function eqStandardStr(a,b,r){
+    const xt = a===0 ? 'x' : ('x ' + (a>0?'- ':'+ ') + Math.abs(a));
+    const yt = b===0 ? 'y' : ('y ' + (b>0?'- ':'+ ') + Math.abs(b));
+    return '(' + xt + ')&sup2; + (' + yt + ')&sup2; = ' + (r*r);
+  }
+  function eqGeneralStr(a,b,r){
+    const A = -2*a, B = -2*b, C = a*a + b*b - r*r;
+    let s = 'x&sup2; + y&sup2;';
+    s += fmtSigned(A,'x');
+    s += fmtSigned(B,'y');
+    s += fmtSigned(C,'');
+    s += ' = 0';
+    return s;
+  }
+
+  function updateReadouts(){
+    valA.textContent = state.a;
+    valB.textContent = state.b;
+    valR.textContent = state.r;
+    chipCenter.textContent = '(' + state.a + ', ' + state.b + ')';
+    chipRadius.textContent = state.r;
+    eqStdEl.innerHTML = eqStandardStr(state.a, state.b, state.r);
+    eqGenEl.innerHTML = eqGeneralStr(state.a, state.b, state.r);
+  }
+
+  let tickThrottle = 0;
+  function onSlideInput(){
+    state.a = parseInt(sliderA.value,10);
+    state.b = parseInt(sliderB.value,10);
+    state.r = parseInt(sliderR.value,10);
+    updateReadouts();
+    testPoint = null; clickResult.textContent = '\u2014'; clickResult.className='result';
+    render(1);
+    const now = performance.now();
+    if(now - tickThrottle > 90){ Audio_.tick(); tickThrottle = now; }
+  }
+  function onSlideChange(){
+    animateDraw();
+  }
+
+  sliderA.addEventListener('input', onSlideInput);
+  sliderB.addEventListener('input', onSlideInput);
+  sliderR.addEventListener('input', onSlideInput);
+  sliderA.addEventListener('change', onSlideChange);
+  sliderB.addEventListener('change', onSlideChange);
+  sliderR.addEventListener('change', onSlideChange);
+
+  canvas.addEventListener('click', (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    const g = toGraph(px, py, canvas.clientWidth, canvas.clientHeight);
+    const gx = Math.round(g.gx*2)/2, gy = Math.round(g.gy*2)/2;
+    const dist = Math.sqrt((gx-state.a)*(gx-state.a) + (gy-state.b)*(gy-state.b));
+    const diff = dist - state.r;
+    let cls, label;
+    if(Math.abs(diff) < 0.28){ cls='on'; label='Pada lingkaran'; Audio_.success(); }
+    else if(diff < 0){ cls='in'; label='Di dalam lingkaran'; Audio_.tone(500,0.1,'sine',0.14); }
+    else { cls='out'; label='Di luar lingkaran'; Audio_.tone(260,0.14,'triangle',0.12); }
+    testPoint = { gx, gy, cls, label };
+    clickResult.textContent = label + '  (titik ' + gx + ', ' + gy + ')';
+    clickResult.className = 'result ' + cls;
+    render(1);
+  });
+
+  document.getElementById('btnDraw').addEventListener('click', ()=>{ Audio_.click(); animateDraw(); });
+  document.getElementById('btnResetSim').addEventListener('click', ()=>{
+    Audio_.click();
+    state = { a:0, b:0, r:3 };
+    sliderA.value = 0; sliderB.value = 0; sliderR.value = 3;
+    testPoint = null; clickResult.textContent = '\u2014'; clickResult.className='result';
+    updateReadouts();
+    animateDraw();
+  });
+
+  updateReadouts();
+
+  /* ============== LKPD ============== */
+  const questions = [
+    {
+      type:'number',
+      q: 'Diketahui lingkaran <span class="em">x&sup2; + y&sup2; = 49</span>. Berapakah panjang jari-jari lingkaran tersebut?',
+      answer: '7',
+      explain: 'r&sup2; = 49, sehingga r = &radic;49 = 7.'
+    },
+    {
+      type:'number',
+      q: 'Lingkaran <span class="em">(x &minus; 4)&sup2; + (y + 1)&sup2; = 16</span> memiliki pusat (a, b). Berapa nilai <b>a</b> (koordinat-x pusat)?',
+      answer: '4',
+      explain: 'Bandingkan dengan (x&minus;a)&sup2;+(y&minus;b)&sup2;=r&sup2;: pusatnya adalah (4, &minus;1), sehingga a = 4.'
+    },
+    {
+      type:'mc',
+      q: 'Diberikan lingkaran berpusat di O(0,0) dengan r = 5. Titik (3, 4) terletak di...',
+      options: ['Di dalam lingkaran','Pada lingkaran','Di luar lingkaran'],
+      answer: 'Pada lingkaran',
+      explain: '3&sup2; + 4&sup2; = 9 + 16 = 25 = r&sup2;, sehingga titik tepat berada pada lingkaran.'
+    },
+    {
+      type:'mc',
+      q: 'Persamaan <span class="em">x&sup2; + y&sup2; &minus; 4x + 6y &minus; 3 = 0</span> memiliki pusat di titik...',
+      options: ['(2, -3)','(-2, 3)','(4, -6)','(-4, 6)'],
+      answer: '(2, -3)',
+      explain: 'A = &minus;4, B = 6, sehingga pusat = (&minus;A/2, &minus;B/2) = (2, &minus;3).'
+    }
+  ];
+  let lkpdState = questions.map(()=>({ answered:false, correct:null, value:null }));
+  let curQ = 0;
+
+  const lkpdCard = document.getElementById('lkpdCard');
+  const progressDots = document.getElementById('progressDots');
+  const scoreText = document.getElementById('scoreText');
+
+  function buildDots(){
+    progressDots.innerHTML = '';
+    questions.forEach((_,i)=>{
+      const d = document.createElement('div');
+      d.className = 'dot';
+      if(i===curQ) d.classList.add('current');
+      if(lkpdState[i].answered) d.classList.add(lkpdState[i].correct ? 'done' : 'wrong');
+      progressDots.appendChild(d);
+    });
+  }
+  function updateScore(){
+    const s = lkpdState.filter(x=>x.correct).length;
+    scoreText.textContent = s;
+  }
+
+  function renderQuestion(){
+    const q = questions[curQ];
+    const st = lkpdState[curQ];
+    let html = '<div class="lkpd-q-head"><span class="qn">Q'+(curQ+1)+'</span><span class="qtext">'+q.q+'</span></div>';
+
+    if(q.type==='number'){
+      html += '<div class="lkpd-answer"><input type="text" id="lkpdInput" placeholder="Jawaban" '+(st.answered?'disabled':'')+' value="'+(st.value||'')+'">' +
+              '<button class="btn primary" id="btnCheck" style="flex:none;padding:1cqh 1.6cqw;" '+(st.answered?'disabled':'')+'>Periksa Jawaban</button></div>';
+    } else {
+      html += '<div class="mc-options" id="mcOptions">' + q.options.map(opt=>{
+        let cls='mc-opt';
+        if(st.answered){
+          if(opt===q.answer) cls+=' correct';
+          else if(opt===st.value) cls+=' incorrect';
+        } else if(opt===st.value){ cls+=' selected'; }
+        return '<button class="'+cls+'" data-opt="'+opt+'" '+(st.answered?'disabled':'')+'>'+opt+'</button>';
+      }).join('') + '</div>';
+      html += '<div><button class="btn primary" id="btnCheck" style="max-width:16cqw;" '+(st.answered?'disabled':'')+' '+(!st.value?'disabled':'')+'>Periksa Jawaban</button></div>';
+    }
+
+    html += '<div class="feedback '+(st.answered? (st.correct?'ok show':'bad show') : '')+'" id="feedbackBox">' +
+            (st.answered ? (st.correct? '&#10003; Benar! ' : '&#10007; Belum tepat. ') + q.explain : '') + '</div>';
+
+    html += '<div class="lkpd-actions">' +
+            '<button class="btn" id="btnPrev" '+(curQ===0?'disabled':'')+' style="flex:none;padding:1cqh 1.4cqw;">&larr; Sebelumnya</button>' +
+            '<div class="spacer"></div>' +
+            '<button class="btn" id="btnResetLkpd" style="flex:none;padding:1cqh 1.4cqw;border-color:rgba(251,113,133,0.4);color:var(--rose);">&#8635; Reset LKPD</button>' +
+            '<button class="btn primary" id="btnNext" '+(curQ===questions.length-1?'disabled':'')+' style="flex:none;padding:1cqh 1.4cqw;">Berikutnya &rarr;</button>' +
+            '</div>';
+
+    lkpdCard.innerHTML = html;
+    buildDots();
+    updateScore();
+    attachQuestionEvents();
+  }
+
+  function attachQuestionEvents(){
+    const q = questions[curQ];
+    const st = lkpdState[curQ];
+
+    if(q.type==='mc'){
+      document.querySelectorAll('#mcOptions .mc-opt').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          if(st.answered) return;
+          Audio_.click();
+          st.value = btn.dataset.opt;
+          renderQuestion();
+        });
+      });
+    }
+    const btnCheck = document.getElementById('btnCheck');
+    if(btnCheck){
+      btnCheck.addEventListener('click', ()=>{
+        if(st.answered) return;
+        let userVal;
+        if(q.type==='number'){
+          userVal = document.getElementById('lkpdInput').value.trim();
+        } else {
+          userVal = st.value;
+        }
+        if(!userVal){ return; }
+        st.value = userVal;
+        st.answered = true;
+        st.correct = (userVal.replace(/\s+/g,'') === q.answer.replace(/\s+/g,'')) || (q.type==='mc' && userVal===q.answer);
+        if(st.correct) Audio_.success(); else Audio_.error();
+        renderQuestion();
+      });
+    }
+    const inputEl = document.getElementById('lkpdInput');
+    if(inputEl){
+      inputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && btnCheck && !btnCheck.disabled) btnCheck.click(); });
+    }
+    document.getElementById('btnPrev').addEventListener('click', ()=>{ if(curQ>0){ Audio_.click(); curQ--; renderQuestion(); } });
+    document.getElementById('btnNext').addEventListener('click', ()=>{ if(curQ<questions.length-1){ Audio_.click(); curQ++; renderQuestion(); } });
+    document.getElementById('btnResetLkpd').addEventListener('click', ()=>{
+      Audio_.click();
+      lkpdState = questions.map(()=>({ answered:false, correct:null, value:null }));
+      curQ = 0;
+      renderQuestion();
+    });
+  }
+
+  renderQuestion();
+
+  /* ============== INIT ============== */
+  function initAll(){
+    resizeCanvas();
+  }
+  window.addEventListener('load', initAll);
+  const ro = new ResizeObserver(()=>resizeCanvas());
+  ro.observe(canvas);
+  setTimeout(resizeCanvas, 50);
+
+})();
+</script>
+</body>
+</html>
